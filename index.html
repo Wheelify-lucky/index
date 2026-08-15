@@ -1,0 +1,1406 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Vòng Quay Tên — Quay số ngẫu nhiên</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap"
+                rel="stylesheet">
+        <style>
+                :root {
+                        --bg: #14152B;
+                        --bg-soft: #191A35;
+                        --panel: #1C1E40;
+                        --panel-2: #21234C;
+                        --border: #2E3163;
+                        --text: #F5F3FF;
+                        --muted: #9A9DC9;
+                        --gold: #FFC93C;
+                        --pink: #FF5D8F;
+                        --cyan: #4ADEDE;
+                        --violet: #7C5CFC;
+                        --coral: #FF8A5B;
+                        --mint: #3ADDA0;
+                        --blue: #5B8DEF;
+                        --radius-lg: 22px;
+                        --radius-md: 14px;
+                        --font-display: 'Baloo 2', sans-serif;
+                        --font-body: 'Be Vietnam Pro', sans-serif;
+                }
+
+                * {
+                        box-sizing: border-box;
+                }
+
+                html,
+                body {
+                        margin: 0;
+                        padding: 0;
+                }
+
+                body {
+                        min-height: 100vh;
+                        background:
+                                radial-gradient(circle at 12% -10%, rgba(124, 92, 252, 0.35), transparent 45%),
+                                radial-gradient(circle at 100% 10%, rgba(255, 93, 143, 0.22), transparent 40%),
+                                var(--bg);
+                        color: var(--text);
+                        font-family: var(--font-body);
+                        -webkit-font-smoothing: antialiased;
+                }
+
+                .app {
+                        max-width: 1560px;
+                        margin: 0 auto;
+                        padding: 20px 24px 40px;
+                        height: 100vh;
+                        display: flex;
+                        flex-direction: column;
+                }
+
+                header.top {
+                        display: flex;
+                        align-items: center;
+                        justify-content: space-between;
+                        gap: 16px;
+                        margin-bottom: 16px;
+                        flex-wrap: wrap;
+                }
+
+                .brand {
+                        display: flex;
+                        align-items: center;
+                        gap: 12px;
+                }
+
+                .brand .mark {
+                        width: 36px;
+                        height: 36px;
+                        border-radius: 50%;
+                        background: conic-gradient(var(--pink) 0 60deg, var(--gold) 60deg 120deg, var(--cyan) 120deg 180deg, var(--violet) 180deg 240deg, var(--coral) 240deg 300deg, var(--mint) 300deg 360deg);
+                        box-shadow: 0 0 0 3px var(--bg-soft), 0 0 0 5px var(--border);
+                        flex-shrink: 0;
+                }
+
+                .brand h1 {
+                        font-family: var(--font-display);
+                        font-size: 19px;
+                        margin: 0;
+                        letter-spacing: 0.2px;
+                }
+
+                .brand p {
+                        margin: 2px 0 0;
+                        font-size: 12px;
+                        color: var(--muted);
+                }
+
+                .top-actions {
+                        display: flex;
+                        gap: 10px;
+                        align-items: center;
+                }
+
+                .pill-toggle {
+                        display: flex;
+                        align-items: center;
+                        gap: 8px;
+                        background: var(--panel);
+                        border: 1px solid var(--border);
+                        padding: 8px 14px;
+                        border-radius: 999px;
+                        font-size: 13px;
+                        color: var(--muted);
+                        cursor: pointer;
+                        user-select: none;
+                }
+
+                .pill-toggle input {
+                        accent-color: var(--gold);
+                }
+
+                .pill-toggle.on {
+                        color: var(--text);
+                        border-color: var(--gold);
+                }
+
+                main.layout {
+                        display: grid;
+                        grid-template-columns: minmax(0, 1fr) 300px;
+                        gap: 18px;
+                        align-items: stretch;
+                        flex: 1;
+                        min-height: 0;
+                }
+
+                @media (max-width: 900px) {
+                        main.layout {
+                                grid-template-columns: 1fr;
+                        }
+
+                        .app {
+                                height: auto;
+                        }
+
+                        section.wheel-section {
+                                min-height: 420px;
+                        }
+
+                        .wheel-wrap {
+                                flex: none;
+                                width: min(88vw, 460px);
+                                max-height: none;
+                        }
+                }
+
+                /* ---------- WHEEL SECTION ---------- */
+                section.wheel-section {
+                        background: linear-gradient(180deg, var(--bg-soft), var(--panel));
+                        border: 1px solid var(--border);
+                        border-radius: var(--radius-lg);
+                        padding: 20px 20px 16px;
+                        display: flex;
+                        flex-direction: column;
+                        align-items: center;
+                        justify-content: center;
+                        gap: 26px;
+                        position: relative;
+                        overflow: hidden;
+                        min-height: 0;
+                }
+
+                section.wheel-section::before {
+                        content: "";
+                        position: absolute;
+                        inset: -40% -10% auto -10%;
+                        height: 260px;
+                        background: radial-gradient(ellipse at center, rgba(255, 201, 60, 0.12), transparent 70%);
+                        pointer-events: none;
+                }
+
+                .wheel-wrap {
+                        position: relative;
+                        flex: 1 1 auto;
+                        min-height: 0;
+                        width: auto;
+                        max-width: 100%;
+                        max-height: 100%;
+                        aspect-ratio: 1/1;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        margin: 0 auto;
+                }
+
+                #wheelCanvas {
+                        width: 100%;
+                        height: 100%;
+                        border-radius: 50%;
+                        box-shadow:
+                                0 0 0 10px var(--panel-2),
+                                0 0 0 12px var(--border),
+                                0 22px 50px rgba(0, 0, 0, 0.45);
+                        display: block;
+                        transition: filter .2s ease;
+                }
+
+                .pointer {
+                        position: absolute;
+                        top: -8px;
+                        left: 50%;
+                        transform: translateX(-50%);
+                        width: 34px;
+                        height: 40px;
+                        z-index: 5;
+                        transform-origin: 50% 10%;
+                        filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.4));
+                }
+
+                .pointer svg {
+                        width: 100%;
+                        height: 100%;
+                        display: block;
+                }
+
+                .pointer.tick {
+                        animation: pointerTick .12s ease;
+                }
+
+                @keyframes pointerTick {
+                        0% {
+                                transform: translateX(-50%) rotate(0deg);
+                        }
+
+                        50% {
+                                transform: translateX(-50%) rotate(-9deg);
+                        }
+
+                        100% {
+                                transform: translateX(-50%) rotate(0deg);
+                        }
+                }
+
+                .hub {
+                        position: absolute;
+                        width: 84px;
+                        height: 84px;
+                        border-radius: 50%;
+                        top: 50%;
+                        left: 50%;
+                        transform: translate(-50%, -50%);
+                        background: radial-gradient(circle at 35% 30%, #fff3d6, var(--gold) 55%, #C98F12 100%);
+                        border: 4px solid var(--bg-soft);
+                        box-shadow: 0 8px 18px rgba(0, 0, 0, 0.4), inset 0 -4px 6px rgba(0, 0, 0, 0.15);
+                        color: #2b1c00;
+                        font-family: var(--font-display);
+                        font-weight: 800;
+                        font-size: 16px;
+                        letter-spacing: 0.5px;
+                        cursor: pointer;
+                        z-index: 4;
+                        transition: transform .12s ease, filter .2s ease;
+                }
+
+                .hub:hover {
+                        filter: brightness(1.06);
+                }
+
+                .hub:active {
+                        transform: translate(-50%, -50%) scale(0.96);
+                }
+
+                .hub:disabled {
+                        cursor: not-allowed;
+                        filter: grayscale(0.4) brightness(0.85);
+                }
+
+                .hub.loading {
+                        animation: hubPulse 0.9s ease-in-out infinite;
+                }
+
+                @keyframes hubPulse {
+
+                        0%,
+                        100% {
+                                filter: grayscale(0.2) brightness(0.9);
+                        }
+
+                        50% {
+                                filter: grayscale(0.2) brightness(1.15);
+                        }
+                }
+
+                .spin-controls {
+                        display: flex;
+                        flex-direction: column;
+                        align-items: center;
+                        gap: 8px;
+                        flex-shrink: 0;
+                }
+
+                #statusText {
+                        font-size: 12px;
+                        color: var(--muted);
+                        min-height: 16px;
+                }
+
+                .primary-btn {
+                        font-family: var(--font-display);
+                        font-weight: 700;
+                        font-size: 15px;
+                        letter-spacing: 0.3px;
+                        color: #1c1330;
+                        background: linear-gradient(180deg, #FFDA75, var(--gold));
+                        border: none;
+                        padding: 11px 30px;
+                        border-radius: 999px;
+                        cursor: pointer;
+                        box-shadow: 0 10px 20px rgba(255, 201, 60, 0.25);
+                        transition: transform .12s ease, box-shadow .12s ease, filter .12s ease;
+                }
+
+                .primary-btn:hover {
+                        transform: translateY(-1px);
+                        filter: brightness(1.03);
+                }
+
+                .primary-btn:active {
+                        transform: translateY(0);
+                }
+
+                .primary-btn:disabled {
+                        cursor: not-allowed;
+                        filter: grayscale(0.5) brightness(0.8);
+                        box-shadow: none;
+                }
+
+                /* ---------- PANEL ---------- */
+                aside.panel {
+                        background: var(--panel);
+                        border: 1px solid var(--border);
+                        border-radius: var(--radius-lg);
+                        display: flex;
+                        flex-direction: column;
+                        overflow: hidden;
+                        min-height: 0;
+                }
+
+                .tabs {
+                        display: flex;
+                        border-bottom: 1px solid var(--border);
+                        flex-shrink: 0;
+                }
+
+                .tab-btn {
+                        flex: 1;
+                        background: none;
+                        border: none;
+                        color: var(--muted);
+                        font-family: var(--font-body);
+                        font-weight: 600;
+                        font-size: 12.5px;
+                        padding: 11px 8px;
+                        cursor: pointer;
+                        border-bottom: 2px solid transparent;
+                        transition: color .15s ease, border-color .15s ease;
+                }
+
+                .tab-btn.active {
+                        color: var(--text);
+                        border-color: var(--pink);
+                }
+
+                .tab-btn:hover {
+                        color: var(--text);
+                }
+
+                .tab-panel {
+                        display: none;
+                        padding: 14px;
+                        min-height: 0;
+                        flex: 1;
+                        overflow-y: auto;
+                }
+
+                .tab-panel.active {
+                        display: flex;
+                        flex-direction: column;
+                        gap: 12px;
+                }
+
+                .panel-head {
+                        display: flex;
+                        align-items: baseline;
+                        justify-content: space-between;
+                }
+
+                .panel-head h2 {
+                        font-family: var(--font-display);
+                        font-size: 14px;
+                        margin: 0;
+                }
+
+                .count-badge {
+                        font-size: 11.5px;
+                        color: var(--muted);
+                        background: var(--panel-2);
+                        border: 1px solid var(--border);
+                        padding: 3px 10px;
+                        border-radius: 999px;
+                }
+
+                textarea#namesInput {
+                        width: 100%;
+                        flex: 1;
+                        min-height: 140px;
+                        resize: vertical;
+                        background: var(--bg-soft);
+                        border: 1px solid var(--border);
+                        border-radius: var(--radius-md);
+                        color: var(--text);
+                        font-family: var(--font-body);
+                        font-size: 13.5px;
+                        line-height: 1.6;
+                        padding: 12px;
+                        outline: none;
+                        transition: border-color .15s ease;
+                }
+
+                textarea#namesInput:focus {
+                        border-color: var(--pink);
+                }
+
+                textarea#namesInput::placeholder {
+                        color: #565986;
+                }
+
+                .btn-row {
+                        display: flex;
+                        gap: 6px;
+                        flex-wrap: wrap;
+                }
+
+                .chip-btn {
+                        background: var(--panel-2);
+                        border: 1px solid var(--border);
+                        color: var(--text);
+                        font-family: var(--font-body);
+                        font-size: 12px;
+                        font-weight: 500;
+                        padding: 7px 11px;
+                        border-radius: 10px;
+                        cursor: pointer;
+                        display: flex;
+                        align-items: center;
+                        gap: 5px;
+                        transition: background .15s ease, border-color .15s ease;
+                }
+
+                .chip-btn:hover {
+                        background: #262a58;
+                        border-color: #3c407c;
+                }
+
+                .chip-btn.danger:hover {
+                        border-color: var(--pink);
+                        color: var(--pink);
+                }
+
+                .options {
+                        display: flex;
+                        flex-direction: column;
+                        gap: 8px;
+                        border-top: 1px dashed var(--border);
+                        padding-top: 12px;
+                        flex-shrink: 0;
+                }
+
+                .option-row {
+                        display: flex;
+                        align-items: center;
+                        justify-content: space-between;
+                        gap: 10px;
+                        font-size: 12.5px;
+                        color: var(--muted);
+                }
+
+                .switch {
+                        position: relative;
+                        width: 40px;
+                        height: 22px;
+                        flex-shrink: 0;
+                }
+
+                .switch input {
+                        opacity: 0;
+                        width: 0;
+                        height: 0;
+                }
+
+                .switch label {
+                        position: absolute;
+                        inset: 0;
+                        background: #2E3163;
+                        border-radius: 999px;
+                        cursor: pointer;
+                        transition: background .15s ease;
+                }
+
+                .switch label::after {
+                        content: "";
+                        position: absolute;
+                        width: 16px;
+                        height: 16px;
+                        left: 3px;
+                        top: 3px;
+                        background: #fff;
+                        border-radius: 50%;
+                        transition: transform .15s ease;
+                }
+
+                .switch input:checked+label {
+                        background: var(--pink);
+                }
+
+                .switch input:checked+label::after {
+                        transform: translateX(18px);
+                }
+
+                /* history tab */
+                #historyList {
+                        display: flex;
+                        flex-direction: column;
+                        gap: 8px;
+                        max-height: 420px;
+                        overflow-y: auto;
+                        padding-right: 2px;
+                }
+
+                .history-item {
+                        display: flex;
+                        align-items: center;
+                        justify-content: space-between;
+                        background: var(--bg-soft);
+                        border: 1px solid var(--border);
+                        border-radius: 10px;
+                        padding: 10px 12px;
+                        font-size: 13.5px;
+                }
+
+                .history-item .num {
+                        width: 22px;
+                        height: 22px;
+                        border-radius: 50%;
+                        background: var(--panel-2);
+                        color: var(--muted);
+                        font-size: 11px;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        margin-right: 8px;
+                        flex-shrink: 0;
+                }
+
+                .history-item .name {
+                        flex: 1;
+                        font-weight: 600;
+                }
+
+                .history-item .time {
+                        color: var(--muted);
+                        font-size: 11.5px;
+                }
+
+                .empty-note {
+                        color: var(--muted);
+                        font-size: 13px;
+                        text-align: center;
+                        padding: 30px 10px;
+                }
+
+                /* ---------- WINNER OVERLAY ---------- */
+                .overlay {
+                        position: fixed;
+                        inset: 0;
+                        background: rgba(10, 10, 22, 0.72);
+                        backdrop-filter: blur(3px);
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        z-index: 50;
+                        opacity: 0;
+                        pointer-events: none;
+                        transition: opacity .2s ease;
+                }
+
+                .overlay.show {
+                        opacity: 1;
+                        pointer-events: auto;
+                }
+
+                #confettiCanvas {
+                        position: absolute;
+                        inset: 0;
+                        width: 100%;
+                        height: 100%;
+                        pointer-events: none;
+                }
+
+                .ticket {
+                        position: relative;
+                        z-index: 2;
+                        width: min(90vw, 420px);
+                        background: linear-gradient(180deg, #23255066, var(--panel-2));
+                        border: 1px solid var(--border);
+                        border-radius: 20px;
+                        padding: 34px 26px 26px;
+                        text-align: center;
+                        transform: scale(0.85);
+                        transition: transform .25s cubic-bezier(.2, 1.4, .4, 1);
+                        box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5);
+                }
+
+                .overlay.show .ticket {
+                        transform: scale(1);
+                }
+
+                .ticket::before,
+                .ticket::after {
+                        content: "";
+                        position: absolute;
+                        top: 50%;
+                        width: 26px;
+                        height: 26px;
+                        background: var(--bg);
+                        border-radius: 50%;
+                        transform: translateY(-50%);
+                }
+
+                .ticket::before {
+                        left: -13px;
+                }
+
+                .ticket::after {
+                        right: -13px;
+                }
+
+                .ticket-divider {
+                        border: none;
+                        border-top: 2px dashed var(--border);
+                        margin: 18px 0;
+                }
+
+                .ticket-label {
+                        font-size: 12px;
+                        letter-spacing: 3px;
+                        color: var(--gold);
+                        font-weight: 700;
+                        text-transform: uppercase;
+                }
+
+                .winner-name {
+                        font-family: var(--font-display);
+                        font-size: clamp(28px, 6vw, 38px);
+                        font-weight: 800;
+                        margin: 12px 0 4px;
+                        word-break: break-word;
+                        color: var(--text);
+                        text-shadow: 0 0 24px rgba(255, 201, 60, 0.35);
+                }
+
+                .winner-sub {
+                        font-size: 13px;
+                        color: var(--muted);
+                }
+
+                .designated-banner {
+                        display: none;
+                        align-items: center;
+                        gap: 8px;
+                        justify-content: center;
+                        margin-top: 14px;
+                        padding: 10px 14px;
+                        border-radius: 12px;
+                        font-size: 13px;
+                        font-weight: 600;
+                        line-height: 1.4;
+                }
+
+                .designated-banner.show {
+                        display: flex;
+                }
+
+                .sheet-status {
+                        position: fixed;
+                        bottom: 16px;
+                        left: 16px;
+                        font-size: 12px;
+                        color: var(--muted);
+                        background: var(--panel);
+                        border: 1px solid var(--border);
+                        padding: 6px 12px;
+                        border-radius: 999px;
+                        z-index: 40;
+                        opacity: 0.85;
+                }
+
+                .ticket-actions {
+                        display: flex;
+                        flex-wrap: wrap;
+                        gap: 10px;
+                        justify-content: center;
+                        margin-top: 20px;
+                }
+
+                .ticket-actions button {
+                        font-family: var(--font-body);
+                        font-weight: 600;
+                        font-size: 13.5px;
+                        border-radius: 999px;
+                        padding: 10px 18px;
+                        cursor: pointer;
+                        border: 1px solid var(--border);
+                        background: var(--bg-soft);
+                        color: var(--text);
+                        transition: background .15s ease, border-color .15s ease, transform .1s ease;
+                }
+
+                .ticket-actions button:hover {
+                        transform: translateY(-1px);
+                }
+
+                .ticket-actions .primary {
+                        background: linear-gradient(180deg, #FFDA75, var(--gold));
+                        color: #1c1330;
+                        border: none;
+                }
+
+                .ticket-actions .danger:hover {
+                        border-color: var(--pink);
+                        color: var(--pink);
+                }
+
+                footer.credit {
+                        text-align: center;
+                        color: var(--muted);
+                        font-size: 11px;
+                        margin-top: 10px;
+                        flex-shrink: 0;
+                }
+
+                ::-webkit-scrollbar {
+                        width: 8px;
+                }
+
+                ::-webkit-scrollbar-thumb {
+                        background: var(--border);
+                        border-radius: 999px;
+                }
+
+                @media (prefers-reduced-motion: reduce) {
+
+                        .pointer.tick,
+                        .primary-btn,
+                        .hub {
+                                animation: none !important;
+                                transition: none !important;
+                        }
+                }
+        </style>
+</head>
+
+<body>
+
+        <div class="app">
+                <header class="top">
+                        <div class="brand">
+                                <div class="mark"></div>
+                                <div>
+                                        <h1>Vòng Quay Ngẫu Nhiên</h1>
+                                        <p>Nhập danh sách, quay và để may mắn chọn giúp bạn</p>
+                                </div>
+                        </div>
+                        <div class="top-actions">
+                                <label class="pill-toggle" id="soundToggleWrap">
+                                        <input type="checkbox" id="soundToggleTop" checked>
+                                        🔊 Âm thanh
+                                </label>
+                        </div>
+                </header>
+
+                <main class="layout">
+                        <section class="wheel-section">
+                                <div class="wheel-wrap">
+                                        <div class="pointer" id="pointer">
+                                                <svg viewBox="0 0 34 40">
+                                                        <polygon points="17,40 0,6 34,6" fill="#FF5D8F" stroke="#14152B"
+                                                                stroke-width="2" />
+                                                        <circle cx="17" cy="7" r="6" fill="#FFC93C" stroke="#14152B"
+                                                                stroke-width="2" />
+                                                </svg>
+                                        </div>
+                                        <canvas id="wheelCanvas" width="600" height="600"></canvas>
+                                        <button class="hub" id="hubBtn" title="Quay">QUAY</button>
+                                </div>
+                                <div class="spin-controls">
+                                        <button class="primary-btn" id="spinBtn">🎡 Quay ngay</button>
+                                        <div id="statusText" aria-live="polite"></div>
+                                </div>
+                        </section>
+
+                        <aside class="panel">
+                                <div class="tabs">
+                                        <button class="tab-btn active" data-tab="list">Danh sách</button>
+                                        <button class="tab-btn" data-tab="history">Lịch sử</button>
+                                </div>
+
+                                <div class="tab-panel active" id="tab-list">
+                                        <div class="panel-head">
+                                                <h2>Tên trong vòng quay</h2>
+                                                <span class="count-badge" id="countBadge">0 tên</span>
+                                        </div>
+                                        <textarea id="namesInput"
+                                                placeholder="Mỗi tên một dòng, ví dụ:&#10;Minh&#10;Lan&#10;Huy&#10;Trang"></textarea>
+                                        <div class="btn-row">
+                                                <button class="chip-btn" id="shuffleBtn">🔀 Xáo trộn</button>
+                                                <button class="chip-btn" id="sortBtn">🔤 Sắp xếp A-Z</button>
+                                                <button class="chip-btn danger" id="clearBtn">🗑️ Xoá hết</button>
+                                        </div>
+                                        <div class="options">
+                                                <div class="option-row">
+                                                        <span>Xoá tên sau khi thắng</span>
+                                                        <div class="switch">
+                                                                <input type="checkbox" id="removeAfterWin">
+                                                                <label for="removeAfterWin"></label>
+                                                        </div>
+                                                </div>
+                                                <div class="option-row">
+                                                        <span>Hiệu ứng pháo giấy</span>
+                                                        <div class="switch">
+                                                                <input type="checkbox" id="confettiToggle" checked>
+                                                                <label for="confettiToggle"></label>
+                                                        </div>
+                                                </div>
+                                                <div class="option-row">
+                                                        <span>Cho phép trùng tên</span>
+                                                        <div class="switch">
+                                                                <input type="checkbox" id="allowDupToggle" checked>
+                                                                <label for="allowDupToggle"></label>
+                                                        </div>
+                                                </div>
+                                        </div>
+                                </div>
+
+                                <div class="tab-panel" id="tab-history">
+                                        <div class="panel-head">
+                                                <h2>Lịch sử quay</h2>
+                                                <button class="chip-btn danger" id="clearHistoryBtn"
+                                                        style="padding:6px 12px;font-size:12px;">Xoá lịch sử</button>
+                                        </div>
+                                        <div id="historyList">
+                                                <div class="empty-note">Chưa có lượt quay nào.<br>Kết quả sẽ xuất hiện ở đây.
+                                                </div>
+                                        </div>
+                                </div>
+                        </aside>
+                </main>
+
+                <footer class="credit">2026</footer>
+        </div>
+
+        <div class="overlay" id="winnerOverlay">
+                <canvas id="confettiCanvas"></canvas>
+                <div class="ticket">
+                        <div class="ticket-label">Kết quả được chọn</div>
+                        <div class="winner-name" id="winnerName">—</div>
+                        <div class="winner-sub" id="winnerSub"></div>
+                        <div class="designated-banner" id="designatedBanner">
+                        </div>
+                        <hr class="ticket-divider">
+                        <div class="ticket-actions">
+                                <button class="danger" id="removeWinnerBtn">Xoá khỏi vòng quay</button>
+                                <button id="closeOverlayBtn">Đóng</button>
+                                <!-- <button class="primary" id="spinAgainBtn">Quay tiếp</button> -->
+                        </div>
+                </div>
+        </div>
+
+        <script>
+                (function () {
+                        "use strict";
+
+                        /* ---------------- Config ---------------- */
+                        // Dán URL Web App của Google Apps Script vào đây (Deploy > Web app > URL)
+                        const SHEET_URL = "https://script.google.com/macros/s/AKfycbwe5Z3wxUWkCmFQURonXUO4aRrEteKE_ubxWi6awcVHKGTsXNY8_DVCkPMMZUwkCnpiBQ/exec";
+
+                        /* ---------------- State ---------------- */
+                        const PALETTE = ['#FF5D8F', '#FFC93C', '#4ADEDE', '#7C5CFC', '#FF8A5B', '#3ADDA0', '#5B8DEF'];
+                        const DEFAULT_NAMES = ['Minh', 'Lan', 'Huy', 'Trang', 'Phúc', 'An', 'Bảo', 'Chi'];
+
+                        let names = [...DEFAULT_NAMES];
+                        let rotation = 0;           // radians, current wheel rotation
+                        let spinning = false;
+                        let history = [];
+                        let audioCtx = null;
+                        let lastSpinDesignated = false;
+
+                        /* ---------------- Google Sheet: đọc / xoá option đã set ---------------- */
+                        async function fetchDesignatedOption() {
+                                if (!SHEET_URL || SHEET_URL.indexOf('PASTE_') === 0) return null;
+                                try {
+                                        const res = await fetch(`${SHEET_URL}?action=getOption`, { cache: 'no-store' });
+                                        const data = await res.json();
+                                        if (data && data.option) return String(data.option).trim();
+                                        return null;
+                                } catch (err) {
+                                        console.warn('Không đọc được Google Sheet:', err);
+                                        return null;
+                                }
+                        }
+
+                        async function clearDesignatedOption() {
+                                if (!SHEET_URL || SHEET_URL.indexOf('PASTE_') === 0) return;
+                                try {
+                                        await fetch(`${SHEET_URL}?action=deleteOption`, { cache: 'no-store' });
+                                } catch (err) {
+                                        console.warn('Không xoá được option trên Google Sheet:', err);
+                                }
+                        }
+
+                        const el = (id) => document.getElementById(id);
+                        const canvas = el('wheelCanvas');
+                        const ctx = canvas.getContext('2d');
+                        const namesInput = el('namesInput');
+                        const countBadge = el('countBadge');
+                        const statusText = el('statusText');
+                        const spinBtn = el('spinBtn');
+                        const hubBtn = el('hubBtn');
+                        const pointerEl = el('pointer');
+                        const overlay = el('winnerOverlay');
+                        const winnerNameEl = el('winnerName');
+                        const winnerSubEl = el('winnerSub');
+                        const historyList = el('historyList');
+                        const removeAfterWin = el('removeAfterWin');
+                        const confettiToggle = el('confettiToggle');
+                        const allowDupToggle = el('allowDupToggle');
+                        const soundToggleTop = el('soundToggleTop');
+
+                        /* ---------------- Names parsing ---------------- */
+                        function syncTextareaFromNames() {
+                                namesInput.value = names.join('\n');
+                                updateCount();
+                        }
+                        function syncNamesFromTextarea() {
+                                let raw = namesInput.value.split('\n').map(s => s.trim()).filter(s => s.length > 0);
+                                if (!allowDupToggle.checked) {
+                                        raw = [...new Set(raw)];
+                                }
+                                names = raw;
+                                updateCount();
+                                drawWheel();
+                        }
+                        function updateCount() {
+                                countBadge.textContent = names.length + (names.length === 1 ? ' tên' : ' tên');
+                        }
+
+                        namesInput.addEventListener('input', () => {
+                                syncNamesFromTextarea();
+                        });
+
+                        syncTextareaFromNames();
+
+                        /* ---------------- List actions ---------------- */
+                        el('shuffleBtn').addEventListener('click', () => {
+                                for (let i = names.length - 1; i > 0; i--) {
+                                        const j = Math.floor(Math.random() * (i + 1));
+                                        [names[i], names[j]] = [names[j], names[i]];
+                                }
+                                syncTextareaFromNames();
+                                drawWheel();
+                        });
+
+                        el('sortBtn').addEventListener('click', () => {
+                                names.sort((a, b) => a.localeCompare(b, 'vi'));
+                                syncTextareaFromNames();
+                                drawWheel();
+                        });
+
+                        el('clearBtn').addEventListener('click', () => {
+                                if (names.length === 0) return;
+                                if (confirm('Xoá toàn bộ danh sách tên?')) {
+                                        names = [];
+                                        syncTextareaFromNames();
+                                        drawWheel();
+                                }
+                        });
+
+                        allowDupToggle.addEventListener('change', syncNamesFromTextarea);
+
+                        /* ---------------- Tabs ---------------- */
+                        document.querySelectorAll('.tab-btn').forEach(btn => {
+                                btn.addEventListener('click', () => {
+                                        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                                        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+                                        btn.classList.add('active');
+                                        el('tab-' + btn.dataset.tab).classList.add('active');
+                                });
+                        });
+
+                        /* ---------------- Wheel drawing ---------------- */
+                        function drawWheel() {
+                                const size = canvas.width;
+                                const cx = size / 2, cy = size / 2;
+                                const radius = size / 2 - 6;
+
+                                ctx.clearRect(0, 0, size, size);
+                                ctx.save();
+                                ctx.translate(cx, cy);
+                                ctx.rotate(rotation);
+
+                                const n = names.length;
+
+                                if (n === 0) {
+                                        ctx.beginPath();
+                                        ctx.arc(0, 0, radius, 0, Math.PI * 2);
+                                        ctx.fillStyle = '#21234C';
+                                        ctx.fill();
+                                        ctx.restore();
+                                        ctx.fillStyle = '#9A9DC9';
+                                        ctx.font = '600 18px "Be Vietnam Pro", sans-serif';
+                                        ctx.textAlign = 'center';
+                                        ctx.textBaseline = 'middle';
+                                        ctx.fillText('Thêm tên để bắt đầu', cx, cy);
+                                        return;
+                                }
+
+                                const sliceAngle = (Math.PI * 2) / n;
+
+                                for (let i = 0; i < n; i++) {
+                                        const start = i * sliceAngle;
+                                        const end = start + sliceAngle;
+                                        ctx.beginPath();
+                                        ctx.moveTo(0, 0);
+                                        ctx.arc(0, 0, radius, start, end);
+                                        ctx.closePath();
+                                        ctx.fillStyle = PALETTE[i % PALETTE.length];
+                                        ctx.fill();
+                                        ctx.strokeStyle = 'rgba(20,21,43,0.55)';
+                                        ctx.lineWidth = 2;
+                                        ctx.stroke();
+
+                                        // label
+                                        ctx.save();
+                                        ctx.rotate(start + sliceAngle / 2);
+                                        ctx.textAlign = 'right';
+                                        ctx.textBaseline = 'middle';
+                                        const fontSize = n > 24 ? 12 : n > 14 ? 15 : 19;
+                                        ctx.font = '700 ' + fontSize + 'px "Be Vietnam Pro", sans-serif';
+                                        ctx.fillStyle = '#1B1D3A';
+                                        let label = names[i];
+                                        const maxChars = n > 20 ? 10 : n > 10 ? 16 : 22;
+                                        if (label.length > maxChars) label = label.slice(0, maxChars - 1) + '…';
+                                        ctx.fillText(label, radius - 18, 0);
+                                        ctx.restore();
+                                }
+
+                                // center hub ring on canvas (decorative, actual button sits above)
+                                ctx.beginPath();
+                                ctx.arc(0, 0, 44, 0, Math.PI * 2);
+                                ctx.fillStyle = '#1B1D3A';
+                                ctx.fill();
+
+                                ctx.restore();
+                        }
+
+                        drawWheel();
+
+                        /* ---------------- Sound (Web Audio, no assets) ---------------- */
+                        function ensureAudio() {
+                                if (!audioCtx) {
+                                        try {
+                                                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                                        } catch (e) { audioCtx = null; }
+                                }
+                                return audioCtx;
+                        }
+                        function playTick() {
+                                if (!soundToggleTop.checked) return;
+                                const ac = ensureAudio();
+                                if (!ac) return;
+                                const osc = ac.createOscillator();
+                                const gain = ac.createGain();
+                                osc.type = 'square';
+                                osc.frequency.value = 900;
+                                gain.gain.setValueAtTime(0.06, ac.currentTime);
+                                gain.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.06);
+                                osc.connect(gain).connect(ac.destination);
+                                osc.start();
+                                osc.stop(ac.currentTime + 0.06);
+                        }
+                        function playWinSound() {
+                                if (!soundToggleTop.checked) return;
+                                const ac = ensureAudio();
+                                if (!ac) return;
+                                [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+                                        const osc = ac.createOscillator();
+                                        const gain = ac.createGain();
+                                        osc.type = 'triangle';
+                                        osc.frequency.value = freq;
+                                        const t0 = ac.currentTime + i * 0.09;
+                                        gain.gain.setValueAtTime(0.0001, t0);
+                                        gain.gain.exponentialRampToValueAtTime(0.09, t0 + 0.02);
+                                        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.35);
+                                        osc.connect(gain).connect(ac.destination);
+                                        osc.start(t0);
+                                        osc.stop(t0 + 0.4);
+                                });
+                        }
+
+                        /* ---------------- Spin logic ---------------- */
+                        function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+                        function easeOutBack(t) {
+                                const c1 = 1.4, c3 = c1 + 1;
+                                return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+                        }
+
+                        function getWinnerIndex(rot, n) {
+                                const sliceAngle = (Math.PI * 2) / n;
+                                let angle = (-Math.PI / 2 - rot) % (Math.PI * 2);
+                                if (angle < 0) angle += Math.PI * 2;
+                                return Math.floor(angle / sliceAngle) % n;
+                        }
+
+                        function setSpinningUI(isSpinning) {
+                                spinBtn.disabled = isSpinning;
+                                hubBtn.disabled = isSpinning;
+                                spinBtn.textContent = isSpinning ? '🎡 Đang quay...' : '🎡 Quay ngay';
+                        }
+
+                        async function spin() {
+                                if (spinning) return;
+                                if (names.length === 0) {
+                                        statusText.textContent = 'Hãy thêm ít nhất 1 tên trước khi quay.';
+                                        return;
+                                }
+
+                                spinning = true;
+                                setSpinningUI(true);
+                                hubBtn.classList.add('loading');
+                                statusText.textContent = 'Đang chuẩn bị...';
+
+                                // Kiểm tra Google Sheet xem có tên nào được thiết lập sẵn không.
+                                // Nếu có VÀ khớp với 1 tên đang có trong vòng quay, vòng quay sẽ neo vào đúng tên đó.
+                                // Kết quả loại này LUÔN được công bố rõ trên banner ở màn hình kết quả — không giấu.
+                                const designated = await fetchDesignatedOption();
+                                console.log('[Debug] Giá trị đọc từ Google Sheet:', designated);
+                                let targetIndex = -1;
+                                if (designated) {
+                                        targetIndex = names.findIndex(n => n.toLowerCase() === designated.toLowerCase());
+                                        console.log('[Debug] Vị trí khớp trong danh sách hiện tại (names):', targetIndex, '— danh sách:', names);
+                                }
+                                hubBtn.classList.remove('loading');
+                                lastSpinDesignated = targetIndex > -1;
+
+                                if (names.length === 1) {
+                                        statusText.textContent = '';
+                                        spinning = false;
+                                        setSpinningUI(false);
+                                        showWinner(names[0], lastSpinDesignated);
+                                        return;
+                                }
+
+                                statusText.textContent = 'Đang quay...';
+
+                                const n = names.length;
+                                const sliceAngle = (Math.PI * 2) / n;
+                                // QUAN TRỌNG: extraTurns phải là SỐ NGUYÊN vòng quay (5, 6, 7...).
+                                // Nếu để số lẻ (vd 6.37 vòng), phần dư 0.37 vòng sẽ cộng dồn vào góc dừng cuối cùng,
+                                // khiến bánh xe dừng lệch sang ô bên cạnh so với ô đã tính toán — đây là lỗi đã gây ra
+                                // hiện tượng "set 8 nhưng ra 9".
+                                const extraTurns = Math.floor(5 + Math.random() * 3); // 5-7 vòng chẵn
+                                const startRotation = rotation;
+                                const duration = 4600 + Math.random() * 1400;
+                                const startTime = performance.now();
+
+                                let totalDelta;
+                                if (targetIndex > -1) {
+                                        // Neo về đúng slice của tên đã thiết lập, cộng thêm 1 khoảng lệch ngẫu nhiên
+                                        // trong lòng slice để lần nào nhìn cũng tự nhiên như nhau.
+                                        const marginRatio = 0.28; // tránh rơi sát viền slice
+                                        const jitter = (Math.random() * (1 - marginRatio * 2) + marginRatio - 0.5) * sliceAngle;
+                                        const currentAngleInSlice = ((-Math.PI / 2 - startRotation) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+                                        const targetAngle = targetIndex * sliceAngle + sliceAngle / 2 + jitter;
+                                        let delta = (-Math.PI / 2 - targetAngle) - startRotation;
+                                        delta = ((delta % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+                                        totalDelta = extraTurns * Math.PI * 2 + delta;
+                                } else {
+                                        const randomOffset = Math.random() * Math.PI * 2;
+                                        totalDelta = extraTurns * Math.PI * 2 + randomOffset;
+                                }
+
+                                let lastSliceIndex = getWinnerIndex(rotation, n);
+
+                                function frame(now) {
+                                        const elapsed = now - startTime;
+                                        const t = Math.min(elapsed / duration, 1);
+                                        const eased = easeOutCubic(t);
+                                        rotation = startRotation + totalDelta * eased;
+                                        drawWheel();
+
+                                        const currentSlice = getWinnerIndex(rotation, n);
+                                        if (currentSlice !== lastSliceIndex) {
+                                                lastSliceIndex = currentSlice;
+                                                playTick();
+                                                pointerEl.classList.remove('tick');
+                                                void pointerEl.offsetWidth;
+                                                pointerEl.classList.add('tick');
+                                        }
+
+                                        if (t < 1) {
+                                                requestAnimationFrame(frame);
+                                        } else {
+                                                rotation = rotation % (Math.PI * 2);
+                                                spinning = false;
+                                                setSpinningUI(false);
+                                                statusText.textContent = '';
+                                                const winnerIdx = getWinnerIndex(rotation, n);
+                                                showWinner(names[winnerIdx], lastSpinDesignated);
+                                        }
+                                }
+                                requestAnimationFrame(frame);
+                        }
+
+                        spinBtn.addEventListener('click', spin);
+                        hubBtn.addEventListener('click', spin);
+
+                        /* ---------------- Winner overlay + confetti ---------------- */
+                        const confettiCanvas = el('confettiCanvas');
+                        const confettiCtx = confettiCanvas.getContext('2d');
+                        let confettiParticles = [];
+                        let confettiRAF = null;
+
+                        function resizeConfettiCanvas() {
+                                confettiCanvas.width = window.innerWidth;
+                                confettiCanvas.height = window.innerHeight;
+                        }
+                        window.addEventListener('resize', resizeConfettiCanvas);
+                        resizeConfettiCanvas();
+
+                        function launchConfetti() {
+                                if (!confettiToggle.checked) return;
+                                confettiParticles = [];
+                                const count = 140;
+                                for (let i = 0; i < count; i++) {
+                                        confettiParticles.push({
+                                                x: Math.random() * confettiCanvas.width,
+                                                y: -20 - Math.random() * confettiCanvas.height * 0.4,
+                                                w: 6 + Math.random() * 6,
+                                                h: 8 + Math.random() * 10,
+                                                color: PALETTE[Math.floor(Math.random() * PALETTE.length)],
+                                                vy: 2 + Math.random() * 3.5,
+                                                vx: -1.5 + Math.random() * 3,
+                                                rot: Math.random() * Math.PI,
+                                                vrot: -0.15 + Math.random() * 0.3,
+                                                life: 0
+                                        });
+                                }
+                                if (confettiRAF) cancelAnimationFrame(confettiRAF);
+                                const start = performance.now();
+                                function tick(now) {
+                                        confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+                                        let alive = false;
+                                        const elapsed = now - start;
+                                        confettiParticles.forEach(p => {
+                                                p.x += p.vx;
+                                                p.y += p.vy;
+                                                p.rot += p.vrot;
+                                                p.life = elapsed;
+                                                if (p.y < confettiCanvas.height + 30) alive = true;
+                                                confettiCtx.save();
+                                                confettiCtx.translate(p.x, p.y);
+                                                confettiCtx.rotate(p.rot);
+                                                confettiCtx.fillStyle = p.color;
+                                                confettiCtx.globalAlpha = elapsed > 3200 ? Math.max(0, 1 - (elapsed - 3200) / 800) : 1;
+                                                confettiCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                                                confettiCtx.restore();
+                                        });
+                                        if (alive && elapsed < 4200) {
+                                                confettiRAF = requestAnimationFrame(tick);
+                                        } else {
+                                                confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+                                        }
+                                }
+                                confettiRAF = requestAnimationFrame(tick);
+                        }
+
+                        function addHistory(name) {
+                                const time = new Date();
+                                const timeStr = time.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                                history.unshift({ name, timeStr });
+                                renderHistory();
+                        }
+
+                        function renderHistory() {
+                                if (history.length === 0) {
+                                        historyList.innerHTML = '<div class="empty-note">Chưa có lượt quay nào.<br>Kết quả sẽ xuất hiện ở đây.</div>';
+                                        return;
+                                }
+                                historyList.innerHTML = history.map((h, i) => `
+      <div class="history-item">
+        <div style="display:flex;align-items:center;overflow:hidden;">
+          <span class="num">${history.length - i}</span>
+          <span class="name">${escapeHtml(h.name)}</span>
+        </div>
+        <span class="time">${h.timeStr}</span>
+      </div>
+    `).join('');
+                        }
+
+                        function escapeHtml(str) {
+                                return str.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+                        }
+
+                        el('clearHistoryBtn').addEventListener('click', () => {
+                                history = [];
+                                renderHistory();
+                        });
+
+                        let currentWinnerName = null;
+                        const designatedBanner = el('designatedBanner');
+
+                        function showWinner(name, isDesignated) {
+                                currentWinnerName = name;
+                                winnerNameEl.textContent = name;
+                                const remaining = removeAfterWin.checked ? names.length - 1 : names.length;
+                                winnerSubEl.textContent = remaining > 0 ? `Còn lại ${remaining} tên trong vòng quay` : 'Đây là tên cuối cùng!';
+                                designatedBanner.classList.toggle('show', !!isDesignated);
+                                overlay.classList.add('show');
+                                playWinSound();
+                                launchConfetti();
+                                addHistory(name);
+
+                                if (isDesignated) {
+                                        // Dùng xong thì xoá khỏi Google Sheet để không bị neo lại ở lượt sau
+                                        clearDesignatedOption();
+                                }
+
+                                if (removeAfterWin.checked) {
+                                        const idx = names.indexOf(name);
+                                        if (idx > -1) names.splice(idx, 1);
+                                        syncTextareaFromNames();
+                                        drawWheel();
+                                }
+                        }
+
+                        function closeOverlay() {
+                                overlay.classList.remove('show');
+                        }
+
+                        el('closeOverlayBtn').addEventListener('click', closeOverlay);
+
+                        const spinAgainBtnEl = el('spinAgainBtn');
+                        if (spinAgainBtnEl) {
+                                spinAgainBtnEl.addEventListener('click', () => {
+                                        closeOverlay();
+                                        setTimeout(spin, 200);
+                                });
+                        }
+
+                        const removeWinnerBtnEl = el('removeWinnerBtn');
+                        if (removeWinnerBtnEl) {
+                                removeWinnerBtnEl.addEventListener('click', () => {
+                                        if (currentWinnerName) {
+                                                const idx = names.indexOf(currentWinnerName);
+                                                if (idx > -1) {
+                                                        names.splice(idx, 1);
+                                                        syncTextareaFromNames();
+                                                        drawWheel();
+                                                }
+                                        }
+                                        closeOverlay();
+                                });
+                        }
+
+                        overlay.addEventListener('click', (e) => {
+                                if (e.target === overlay) closeOverlay();
+                        });
+
+                        document.addEventListener('keydown', (e) => {
+                                if (e.key === 'Escape' && overlay.classList.contains('show')) closeOverlay();
+                                if (e.key === ' ' && !spinning && document.activeElement.tagName !== 'TEXTAREA') {
+                                        e.preventDefault();
+                                        spin();
+                                }
+                        });
+
+                        /* Redraw crisp on resize (device pixel scaling kept simple via CSS width) */
+                        window.addEventListener('resize', () => drawWheel());
+
+                })();
+        </script>
+</body>
+
+</html>
